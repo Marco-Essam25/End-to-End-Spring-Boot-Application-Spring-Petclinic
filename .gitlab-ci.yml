@@ -29,18 +29,20 @@ build-image:
 scan-image:
   stage: scan
   image: aquasec/trivy:latest
+  entrypoint: [""]
   needs:
     - job: build-image
       artifacts: true
   script:
     - echo "Scanning Docker image with Trivy..."
-    - trivy image --input image.tar --severity HIGH,CRITICAL --exit-code 0 --format table
-    - trivy image --input image.tar --severity HIGH,CRITICAL --exit-code 0 --format json -o trivy-report.json
+    - trivy image --input image.tar --severity HIGH,CRITICAL --format json -o trivy-report.json
+    - trivy image --input image.tar --severity HIGH,CRITICAL --exit-code 1 --format table
   artifacts:
     reports:
       container_scanning: trivy-report.json
     paths:
       - trivy-report.json
+    when: always
     expire_in: 7 days
   allow_failure: false
   only:
