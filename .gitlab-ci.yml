@@ -45,7 +45,7 @@ scan-image:
   allow_failure: false
   only:
     - main
-    - develop
+    - dev
     - tags
 
 
@@ -76,5 +76,5 @@ push-image:
       fi
   only:
     - main
-    - develop
+    - dev
     - tags
