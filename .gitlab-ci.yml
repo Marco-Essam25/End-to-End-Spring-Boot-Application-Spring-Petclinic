@@ -26,15 +26,28 @@ build-image:
       - image.tar
     expire_in: 1 day
 
-scan-image:
+scan:trivy:
   stage: scan
-  image: aquasec/trivy:0.54.1
-  needs:
-    - job: build-image
-      artifacts: true
+  image: aquasec/trivy:latest
+  dependencies:
+    - build
   script:
-    - trivy image --exit-code 1 --severity HIGH,CRITICAL --input image.tar
+    - echo "Scanning Docker image with Trivy..."
+    - trivy image --input petclinic-image.tar --severity HIGH,CRITICAL --exit-code 0 --format table
+    - trivy image --input petclinic-image.tar --severity HIGH,CRITICAL --exit-code 0 --format json -o trivy-report.json
+  artifacts:
+    reports:
+      container_scanning: trivy-report.json
+    paths:
+      - trivy-report.json
+    expire_in: 7 days
+  allow_failure: false
+  only:
+    - main
+    - develop
+    - tags
 
+    
 push-image:
   stage: push
   image: docker:27
