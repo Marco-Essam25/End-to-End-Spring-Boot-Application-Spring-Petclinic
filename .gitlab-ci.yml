@@ -58,6 +58,7 @@ push-image:
     - job: build-image
       artifacts: true
     - job: scan-image
+      artifacts: true
   before_script:
     - |
       if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ] || [ -z "$DOCKERHUB_IMAGE" ]; then
@@ -73,3 +74,7 @@ push-image:
         docker tag "$DOCKERHUB_IMAGE:$IMAGE_TAG" "$DOCKERHUB_IMAGE:latest"
         docker push "$DOCKERHUB_IMAGE:latest"
       fi
+  only:
+    - main
+    - develop
+    - tags
