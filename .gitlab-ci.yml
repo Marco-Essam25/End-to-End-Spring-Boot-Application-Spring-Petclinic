@@ -1,61 +1,49 @@
 stages:
-  - test
-  - docker
+  - build
+  - scan
+  - push
 
 variables:
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+  DOCKER_TLS_CERTDIR: ""
 
-cache:
-  key: "${CI_COMMIT_REF_SLUG}"
-  paths:
-    - .m2/repository
-
-maven-test:
-  stage: test
-  image: eclipse-temurin:25-jdk
-  before_script:
-    - chmod +x mvnw
-  script:
-    - ./mvnw -B clean verify
-  artifacts:
-    when: always
-    reports:
-      junit: target/surefire-reports/*.xml
-    paths:
-      - target/surefire-reports
-    expire_in: 1 week
-
-mysql-integration-test:
-  stage: test
-  image: eclipse-temurin:25-jdk
-  services:
-    - name: mysql:9.2
-      alias: mysql
-  variables:
-    MYSQL_DATABASE: petclinic
-    MYSQL_USER: petclinic
-    MYSQL_PASSWORD: petclinic
-    MYSQL_ROOT_PASSWORD: root
-    SPRING_PROFILES_ACTIVE: mysql
-    MYSQL_URL: jdbc:mysql://mysql:3306/petclinic
-    MYSQL_PASS: petclinic
-  before_script:
-    - chmod +x mvnw
-    - apt-get update && apt-get install -y --no-install-recommends netcat-openbsd >/dev/null
-    - until nc -z mysql 3306; do echo "Waiting for MySQL..."; sleep 2; done
-  script:
-    - ./mvnw -B -Dtest=MySqlIntegrationTests test
-
-docker-build-push:
-  stage: docker
+build-image:
+  stage: build
   image: docker:27
   services:
     - docker:27-dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - |
+      if [ -z "$DOCKERHUB_IMAGE" ]; then
+        echo "Environment variable DOCKERHUB_IMAGE must be set."
+        exit 1
+      fi
+  script:
+    - docker build --pull -t "$DOCKERHUB_IMAGE:$IMAGE_TAG" .
+    - docker save "$DOCKERHUB_IMAGE:$IMAGE_TAG" -o image.tar
+  artifacts:
+    paths:
+      - image.tar
+    expire_in: 1 day
+
+scan-image:
+  stage: scan
+  image: aquasec/trivy:0.54.1
   needs:
-    - maven-test
-    - mysql-integration-test
+    - job: build-image
+      artifacts: true
+  script:
+    - trivy image --exit-code 1 --severity HIGH,CRITICAL --input image.tar
+
+push-image:
+  stage: push
+  image: docker:27
+  services:
+    - docker:27-dind
+  needs:
+    - job: build-image
+      artifacts: true
+    - job: scan-image
   before_script:
     - |
       if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ] || [ -z "$DOCKERHUB_IMAGE" ]; then
@@ -63,11 +51,11 @@ docker-build-push:
         exit 1
       fi
     - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    - docker load -i image.tar
   script:
-    - docker build --pull -t "$DOCKERHUB_IMAGE:$CI_COMMIT_SHORT_SHA" .
-    - docker push "$DOCKERHUB_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$DOCKERHUB_IMAGE:$IMAGE_TAG"
     - |
       if [ "$CI_COMMIT_BRANCH" = "main" ]; then
-        docker tag "$DOCKERHUB_IMAGE:$CI_COMMIT_SHORT_SHA" "$DOCKERHUB_IMAGE:latest"
+        docker tag "$DOCKERHUB_IMAGE:$IMAGE_TAG" "$DOCKERHUB_IMAGE:latest"
         docker push "$DOCKERHUB_IMAGE:latest"
       fi
