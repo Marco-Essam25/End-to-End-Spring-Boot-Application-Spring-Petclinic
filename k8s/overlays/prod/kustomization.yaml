@@ -4,6 +4,7 @@ namePrefix: prod-
 
 resources:
   - ../../base
+  - ../../db.yml
 
 images:
   - name: petclinic
