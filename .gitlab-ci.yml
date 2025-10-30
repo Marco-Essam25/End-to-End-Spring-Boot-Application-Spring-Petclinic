@@ -73,11 +73,8 @@ push-image:
     - docker load -i image.tar
   script:
     - docker push "$DOCKERHUB_IMAGE:$IMAGE_TAG"
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "main" ]; then
-        docker tag "$DOCKERHUB_IMAGE:$IMAGE_TAG" "$DOCKERHUB_IMAGE:latest"
-        docker push "$DOCKERHUB_IMAGE:latest"
-      fi
+    - docker tag "$DOCKERHUB_IMAGE:$IMAGE_TAG" "$DOCKERHUB_IMAGE:latest"
+    - docker push "$DOCKERHUB_IMAGE:latest"
   only:
     - main
     - dev
