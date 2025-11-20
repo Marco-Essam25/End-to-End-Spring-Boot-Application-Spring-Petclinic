@@ -8,20 +8,29 @@ spec:
     - list:
         elements:
           - env: dev
+            namespace: dev
+            valuesFile: values-dev.yaml
           - env: test
+            namespace: test
+            valuesFile: values-test.yaml
           - env: prod
+            namespace: prod
+            valuesFile: values-prod.yaml
   template:
     metadata:
-      name: petclinic-{{env}}
+      name: "petclinic-{{ env }}"
     spec:
       project: default
       source:
-        repoURL: https://github.com/your-org/petclinic-gitops.git
-        path: environments/{{env}}
+        repoURL: https://gitlab.com/marcoessam25/atospipeline.git
+        path: K8S/petclinic-chart
         targetRevision: main
+        helm:
+          valueFiles:
+            - "{{ valuesFile }}"
       destination:
         server: https://kubernetes.default.svc
-        namespace: {{env}}
+        namespace: "{{ namespace }}"
       syncPolicy:
         automated:
           prune: true

@@ -9,7 +9,7 @@ kind: Ingress
 metadata:
   name: petclinic-ingress
 spec:
-  ingressClassName: haproxy   # مهم جداً
+  ingressClassName: haproxy   # Important
   rules:
     - host: petclinic.local
       http:
