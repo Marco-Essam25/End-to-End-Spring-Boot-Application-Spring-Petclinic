@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: petclinic-all
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - env: dev
+          - env: test
+          - env: prod
+  template:
+    metadata:
+      name: petclinic-{{env}}
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/your-org/petclinic-gitops.git
+        path: environments/{{env}}
+        targetRevision: main
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: {{env}}
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
