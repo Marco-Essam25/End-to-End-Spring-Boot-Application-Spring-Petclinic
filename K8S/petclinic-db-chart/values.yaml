@@ -1,0 +1,30 @@
+namespace: db-dev
+clusterName: postgres-dev
+instances: 1
+
+scheduling:
+  nodeSelector:
+    node-role.kubernetes.io/worker: "true"
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+
+storage:
+  className: local-path
+  size: 10Gi
+
+walStorage:
+  className: local-path
+  size: 5Gi
+
+database:
+  name: petclinic
+  owner: petclinic
+
+secrets:
+  superuser:
+    name: pg-superuser
+  app:
+    name: pg-app
+
+resources: {}

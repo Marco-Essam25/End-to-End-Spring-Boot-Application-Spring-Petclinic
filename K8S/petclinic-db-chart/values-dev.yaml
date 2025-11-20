@@ -1,0 +1,8 @@
+namespace: db-dev
+clusterName: postgres-dev
+storage:
+  className: local-path
+  size: 5Gi
+walStorage:
+  className: local-path
+  size: 2Gi

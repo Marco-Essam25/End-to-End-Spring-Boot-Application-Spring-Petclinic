@@ -1,0 +1,99 @@
+# --- Basic replicas ---
+replicaCount: 1
+
+# --- Container image ---
+image:
+  repository: docker.io/marcoessam25/petclinic
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+# --- Container port (inside the container) ---
+containerPort: 8080
+
+# --- Probes (disabled by default until DB/ingress are ready) ---
+livenessProbe:
+  enabled: false
+  path: /actuator/health
+  initialDelaySeconds: 30
+  periodSeconds: 10
+
+readinessProbe:
+  enabled: false
+  path: /actuator/health
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+startupProbe:
+  enabled: false
+  path: /actuator/health
+  initialDelaySeconds: 0
+  failureThreshold: 30
+  periodSeconds: 10
+
+# --- Service ---
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# --- Ingress ---
+ingress:
+  enabled: false
+  className: nginx
+  host: petclinic.devops.local
+  path: /
+  tls: []   # example: [{ hosts: ["petclinic.devops.local"], secretName: petclinic-tls }]
+
+# --- Extra environment variables (list of {name, value}) ---
+env: []
+# Example:
+# env:
+#   - name: SPRING_PROFILES_ACTIVE
+#     value: "postgres"
+#   - name: SPRING_DATASOURCE_URL
+#     value: "jdbc:postgresql://postgresql-ha-pgpool.database.svc.cluster.local:5432/petclinic"
+#   - name: SPRING_DATASOURCE_USERNAME
+#     value: "petclinic"
+#   - name: SPRING_DATASOURCE_PASSWORD
+#     value: "petclinic"
+
+# --- Extra envFrom (e.g., reference existing secret/configmap) ---
+envFrom: []
+# Example:
+# envFrom:
+#   - secretRef:
+#       name: demo-db
+
+# --- Resources (optional) ---
+resources: {}
+
+
+
+# --- Pod labels/annotations ---
+podLabels: {}
+podAnnotations: {}
+
+# --- Node scheduling (optional) ---
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 60
+  # optional: for memory-based autoscaling
+  targetMemoryUtilizationPercentage: 70
+
+
+vpa:
+  enabled: false
+  updateMode: Off      # Off = Recommendations only | Initial = Set on creation | Auto = Set and gradually eliminates
+  minAllowed:
+    cpu: 200m
+    memory: 256Mi
+  maxAllowed:
+    cpu: "2"
+    memory: 2Gi

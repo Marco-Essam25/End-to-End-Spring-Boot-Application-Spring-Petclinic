@@ -1,0 +1,57 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Values.clusterName }}
+  namespace: {{ .Values.namespace }}
+spec:
+  instances: {{ .Values.instances }}
+
+{{- if .Values.scheduling.nodeSelector }}
+  nodeSelector:
+{{ toYaml .Values.scheduling.nodeSelector | indent 4 }}
+{{- end }}
+
+{{- if .Values.scheduling.tolerations }}
+  tolerations:
+{{ toYaml .Values.scheduling.tolerations | indent 4 }}
+{{- end }}
+
+{{- if .Values.scheduling.affinity }}
+  affinity:
+{{ toYaml .Values.scheduling.affinity | indent 4 }}
+{{- end }}
+
+{{- if .Values.scheduling.topologySpreadConstraints }}
+  topologySpreadConstraints:
+{{ toYaml .Values.scheduling.topologySpreadConstraints | indent 4 }}
+{{- end }}
+
+  # imageName: "ghcr.io/cloudnative-pg/postgresql:17"
+
+  primaryUpdateStrategy: unsupervised
+
+  storage:
+    size: {{ .Values.storage.size }}
+    storageClass: {{ .Values.storage.className | quote }}
+
+  walStorage:
+    size: {{ .Values.walStorage.size }}
+    storageClass: {{ .Values.walStorage.className | quote }}
+
+  superuserSecret:
+    name: {{ .Values.secrets.superuser.name }}
+
+  bootstrap:
+    initdb:
+      database: {{ .Values.database.name }}
+      owner: {{ .Values.database.owner }}
+      secret:
+        name: {{ .Values.secrets.app.name }}
+
+  monitoring:
+    enablePodMonitor: true
+
+{{- if .Values.resources }}
+  resources:
+{{ toYaml .Values.resources | indent 4 }}
+{{- end }}

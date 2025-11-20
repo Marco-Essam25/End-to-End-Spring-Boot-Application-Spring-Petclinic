@@ -1,0 +1,23 @@
+# Cloud setup (AWS/GCP/Azure):
+#controller:
+#  service:
+#    type: LoadBalancer
+
+# Local setup (kind/minikube) - comment the above and use:
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: petclinic-ingress
+spec:
+  ingressClassName: haproxy   # مهم جداً
+  rules:
+    - host: petclinic.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: petclinic
+                port:
+                  number: 8080
