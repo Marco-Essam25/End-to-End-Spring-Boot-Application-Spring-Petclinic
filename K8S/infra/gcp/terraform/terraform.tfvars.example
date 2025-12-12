@@ -1,0 +1,10 @@
+project_id            = "your-gcp-project"
+region                = "us-central1"
+zones                 = ["us-central1-a", "us-central1-b", "us-central1-c"]
+name_prefix           = "petclinic"
+ssh_public_key_path   = "~/.ssh/id_rsa.pub"
+dns_domain            = "example.com"
+dns_zone_name         = "petclinic-zone"
+allowed_ssh_cidrs     = ["1.2.3.4/32"] # replace with your IPs
+allowed_api_cidrs     = ["0.0.0.0/0"]  # tighten for production
+allowed_nodeport_cidrs = ["0.0.0.0/0"]

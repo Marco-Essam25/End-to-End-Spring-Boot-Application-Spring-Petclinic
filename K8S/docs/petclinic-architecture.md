@@ -38,7 +38,7 @@
    4. Deploys CNPG clusters via Helm (instances, storage, WAL settings in `values-*.yaml`).
    5. Deploys the Petclinic app releases with environment-specific values (ingress host, DB env vars, resources, autoscaling).
 
-3. **Monitoring (Optional)**
+3. **Monitoring ,**
    - `kube-prometheus-stack` tarball (`K8S/kube-prometheus-stack-79.5.0.tgz`) enables Prometheus, Alertmanager, Grafana.
    - Apply Prometheus Operator CRDs and install from local tarball when internet access is restricted.
 

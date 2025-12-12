@@ -1,0 +1,6 @@
+- hosts: master[1:]
+  become: yes
+  tasks:
+    - name: Join additional control plane nodes
+      ansible.builtin.command: "{{ hostvars[groups['master'][0]].control_plane_join_cmd }} --apiserver-advertise-address {{ ansible_host }}"
+      when: hostvars[groups['master'][0]].control_plane_join_cmd is defined

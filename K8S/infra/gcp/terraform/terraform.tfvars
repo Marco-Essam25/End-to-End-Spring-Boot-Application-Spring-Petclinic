@@ -1,0 +1,12 @@
+project_id            = "main-nova-479521-c4"
+region                = "us-central1"
+zones                 = ["us-central1-a", "us-central1-b", "us-central1-c"]
+name_prefix           = "petclinic"
+ssh_public_key_path   = "~/.ssh/id_ed25519.pub"
+dns_domain            = "petclinic-marco.com"
+dns_zone_name         = "petclinic-zone"
+allowed_ssh_cidrs     = ["41.37.245.9/32"] # replace with your IPs
+allowed_api_cidrs     = ["0.0.0.0/0"]  # tighten for production
+allowed_nodeport_cidrs = ["0.0.0.0/0"]
+master_machine_type   = "e2-small"
+worker_machine_type   = "e2-small"

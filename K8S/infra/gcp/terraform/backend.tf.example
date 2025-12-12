@@ -1,0 +1,6 @@
+terraform {
+  backend "gcs" {
+    bucket = "your-tf-state-bucket"  # create first: gsutil mb -p <project> -l <region> -b on gs://your-tf-state-bucket
+    prefix = "petclinic-kubeadm/state"
+  }
+}

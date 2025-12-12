@@ -1,0 +1,4 @@
+- import_playbook: playbooks/01-prepare-nodes.yml
+- import_playbook: playbooks/02-init-control-plane.yml
+- import_playbook: playbooks/03-join-control-plane.yml
+- import_playbook: playbooks/04-join-workers.yml
