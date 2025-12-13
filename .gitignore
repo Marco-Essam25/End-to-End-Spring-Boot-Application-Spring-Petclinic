@@ -49,3 +49,5 @@ _site/
 
 # Legacy Kubernetes manifest (replaced by Kustomize)
 k8s/petclinic.yml
+K8S/infra/gcp/terraform/.terraform.lock.hcl
+K8S/infra/gcp/terraform/.terraform 
