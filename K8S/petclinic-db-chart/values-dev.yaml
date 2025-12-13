@@ -1,8 +1,24 @@
 namespace: db-dev
 clusterName: postgres-dev
+instances: 2
 storage:
-  className: local-path
-  size: 5Gi
+  className: standard-rwo
+  size: 10Gi
 walStorage:
-  className: local-path
-  size: 2Gi
+  className: standard-rwo
+  size: 5Gi
+scheduling:
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              cnpg.io/cluster: postgres-dev
+          topologyKey: kubernetes.io/hostname
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          cnpg.io/cluster: postgres-dev

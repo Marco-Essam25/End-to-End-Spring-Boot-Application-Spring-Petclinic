@@ -1,10 +1,11 @@
 namespace: db-test
 clusterName: postgres-test
+instances: 2
 storage:
-  className: local-path
+  className: standard-rwo
   size: 10Gi
 walStorage:
-  className: local-path
+  className: standard-rwo
   size: 5Gi
 scheduling:
   affinity:
@@ -12,7 +13,7 @@ scheduling:
       requiredDuringSchedulingIgnoredDuringExecution:
         - labelSelector:
             matchLabels:
-              cnpg.io/cluster: postgres-dev
+              cnpg.io/cluster: postgres-test
           topologyKey: kubernetes.io/hostname
   topologySpreadConstraints:
     - maxSkew: 1
@@ -20,4 +21,4 @@ scheduling:
       whenUnsatisfiable: DoNotSchedule
       labelSelector:
         matchLabels:
-          cnpg.io/cluster: postgres-dev
+          cnpg.io/cluster: postgres-test

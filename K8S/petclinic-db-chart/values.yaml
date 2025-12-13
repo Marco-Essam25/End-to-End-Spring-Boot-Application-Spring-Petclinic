@@ -1,6 +1,6 @@
-namespace: db-dev
-clusterName: postgres-dev
-instances: 1
+namespace: db
+clusterName: postgres
+instances: 3
 
 scheduling:
   nodeSelector:
@@ -10,13 +10,11 @@ scheduling:
   topologySpreadConstraints: []
 
 storage:
-  className: local-path
+  className: standard-rwo
   size: 10Gi
-
 walStorage:
-  className: local-path
+  className: standard-rwo
   size: 5Gi
-
 database:
   name: petclinic
   owner: petclinic

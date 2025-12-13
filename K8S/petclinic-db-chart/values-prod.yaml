@@ -1,19 +1,19 @@
 namespace: db-prod
 clusterName: postgres-prod
-instances: 2
+instances: 3
 storage:
-  className: local-path
-  size: 20Gi
-walStorage:
-  className: local-path
+  className: standard-rwo
   size: 10Gi
+walStorage:
+  className: standard-rwo
+  size: 5Gi
 scheduling:
   affinity:
     podAntiAffinity:
       requiredDuringSchedulingIgnoredDuringExecution:
         - labelSelector:
             matchLabels:
-              cnpg.io/cluster: postgres-dev
+              cnpg.io/cluster: postgres-prod
           topologyKey: kubernetes.io/hostname
   topologySpreadConstraints:
     - maxSkew: 1
@@ -21,4 +21,4 @@ scheduling:
       whenUnsatisfiable: DoNotSchedule
       labelSelector:
         matchLabels:
-          cnpg.io/cluster: postgres-dev
+          cnpg.io/cluster: postgres-prod
