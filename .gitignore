@@ -51,3 +51,4 @@ _site/
 k8s/petclinic.yml
 K8S/infra/gcp/terraform/.terraform.lock.hcl
 K8S/infra/gcp/terraform/.terraform 
+K8S/petclinic-chart-2/regcred.yaml
