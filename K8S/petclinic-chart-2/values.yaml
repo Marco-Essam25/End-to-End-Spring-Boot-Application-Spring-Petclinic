@@ -1,0 +1,81 @@
+replicaCount: 1
+image:
+  repository: docker.io/marcoessam25/petclinic
+  tag: latest
+  pullPolicy: Always
+imagePullSecrets:
+  - name: regcred
+containerPort: 8080
+livenessProbe:
+  enabled: false
+  path: /actuator/health
+  initialDelaySeconds: 30
+  periodSeconds: 10
+readinessProbe:
+  enabled: false
+  path: /actuator/health
+  initialDelaySeconds: 10
+  periodSeconds: 10
+startupProbe:
+  enabled: false
+  path: /actuator/health
+  initialDelaySeconds: 0
+  failureThreshold: 30
+  periodSeconds: 10
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+  annotations: {}
+  loadBalancerIP: null
+  gke:
+    enabled: true
+    l4rbs: true
+    internal: false
+serviceMonitor:
+  enabled: false
+  labels:
+    release: kps
+  path: /actuator/prometheus
+  interval: 30s
+  scrapeTimeout: 10s
+ingress:
+  enabled: false
+  className: nginx
+  host: petclinic.devops.local
+  path: /
+  tls: []
+env: []
+envFrom: []
+resources: {}
+podLabels: {}
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 60
+  targetMemoryUtilizationPercentage: 70
+vpa:
+  enabled: false
+  updateMode: false
+  minAllowed:
+    cpu: 200m
+    memory: 256Mi
+  maxAllowed:
+    cpu: '2'
+    memory: 2Gi
+config:
+  enabled: true
+  data:
+    SPRING_PROFILES_ACTIVE: postgres
+    SPRING_JPA_HIBERNATE_DDL_AUTO: none
+    SPRING_SQL_INIT_MODE: never
+    SPRING_DATASOURCE_PROPERTIES_SSLMODE: disable
+    PGSSLMODE: disable
+pdb:
+  enabled: false
+  minAvailable: 2

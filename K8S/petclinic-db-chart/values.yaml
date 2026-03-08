@@ -1,5 +1,5 @@
-namespace: db
-clusterName: postgres
+namespace: db-prod
+clusterName: postgres-prod
 instances: 3
 
 scheduling:

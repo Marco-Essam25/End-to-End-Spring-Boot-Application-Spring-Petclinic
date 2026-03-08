@@ -1,0 +1,57 @@
+image:
+  repository: docker.io/marcoessam25/petclinic
+  tag: latest
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+ingress:
+  enabled: false
+  className: haproxy
+  host: petclinic-test.devops.local
+  path: /
+livenessProbe:
+  enabled: false
+readinessProbe:
+  enabled: false
+env:
+- name: SPRING_DATASOURCE_URL
+  value: jdbc:postgresql://postgres-test-rw.db-test.svc.cluster.local:5432/petclinic?sslmode=disable&connectTimeout=10&socketTimeout=30
+- name: SPRING_DATASOURCE_USERNAME
+  valueFrom:
+    secretKeyRef:
+      name: pg-app
+      key: username
+- name: SPRING_DATASOURCE_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: pg-app
+      key: password
+- name: SPRING_JPA_DATABASE_PLATFORM
+  value: org.hibernate.dialect.PostgreSQLDialect
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: nodepool
+          operator: In
+          values:
+          - prod
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: '1'
+    memory: 512Mi
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 2
+  targetCPUUtilizationPercentage: 60
+vpa:
+  enabled: false
+  updateMode: false
+config:
+  enabled: true

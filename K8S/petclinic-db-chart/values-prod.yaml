@@ -1,13 +1,18 @@
 namespace: db-prod
 clusterName: postgres-prod
 instances: 3
+
 storage:
   className: standard-rwo
   size: 10Gi
+
 walStorage:
   className: standard-rwo
   size: 5Gi
+
 scheduling:
+  nodeSelector:
+    node-role.kubernetes.io/worker: "true"
   affinity:
     podAntiAffinity:
       requiredDuringSchedulingIgnoredDuringExecution:
@@ -22,3 +27,4 @@ scheduling:
       labelSelector:
         matchLabels:
           cnpg.io/cluster: postgres-prod
+

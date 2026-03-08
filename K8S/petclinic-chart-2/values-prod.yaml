@@ -1,0 +1,90 @@
+image:
+  repository: docker.io/marcoessam25/petclinic
+  tag: latest
+  pullPolicy: Always  
+imagePullSecrets:
+  - name: regcred
+replicaCount: 3
+resources:
+  requests:
+    cpu: 300m
+    memory: 512Mi
+  limits:
+    cpu: '3'
+    memory: 3Gi
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 60
+  targetMemoryUtilizationPercentage: 75
+vpa:
+  enabled: false
+  updateMode: false
+  minAllowed:
+    cpu: 300m
+    memory: 512Mi
+  maxAllowed:
+    cpu: '3'
+    memory: 3Gi
+service:
+  type: LoadBalancer
+  port: 80
+  targetPort: 8080
+serviceMonitor:
+  enabled: true
+  labels:
+    release: kps
+  path: /actuator/prometheus
+  interval: 30s
+  scrapeTimeout: 10s
+ingress:
+  enabled: true
+  className: haproxy
+  host: petclinic.local
+  path: /
+livenessProbe:
+  enabled: true
+  path: /actuator/health
+  initialDelaySeconds: 30
+  periodSeconds: 10
+readinessProbe:
+  enabled: true
+  path: /actuator/health
+  initialDelaySeconds: 10
+  periodSeconds: 10
+env:
+- name: SPRING_DATASOURCE_URL
+  value: jdbc:postgresql://postgres-prod-rw.db-prod.svc.cluster.local:5432/petclinic?sslmode=disable&connectTimeout=10&socketTimeout=30
+- name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+  value: "health,info,metrics,prometheus"
+- name: MANAGEMENT_ENDPOINT_PROMETHEUS_ENABLED
+  value: "true"
+- name: MANAGEMENT_METRICS_EXPORT_PROMETHEUS_ENABLED
+  value: "true"
+- name: SPRING_DATASOURCE_USERNAME
+  valueFrom:
+    secretKeyRef:
+      name: pg-app
+      key: username
+- name: SPRING_DATASOURCE_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: pg-app
+      key: password
+- name: SPRING_JPA_DATABASE_PLATFORM
+  value: org.hibernate.dialect.PostgreSQLDialect
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: nodepool
+          operator: In
+          values:
+          - prod
+pdb:
+  enabled: true
+  minAvailable: 2
+config:
+  enabled: true

@@ -1,0 +1,8 @@
+[global]
+project-id = main-nova-479521-c4
+network-name = petclinic-vpc
+subnetwork-name = petclinic-private-workers
+node-tags = workers
+
+[loadBalancer]
+use-cloud-services = true
